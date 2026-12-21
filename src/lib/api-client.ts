@@ -1,6 +1,7 @@
 import { z } from "zod"
 import type { ScopeParams } from "@/features/filters/scope"
 import { scopeQuery } from "@/features/filters/scope"
+import type { ChartsResponse } from "@/server/api/types"
 import type { OperationalMetrics, OverviewMetrics } from "@/server/metrics/types"
 
 const ratioSchema = z.number().nullable()
@@ -27,8 +28,51 @@ const operationsSchema = z.object({
   refundRate: ratioSchema,
 })
 
+const chartsSchema = z.object({
+  revenueTrend: z.array(z.object({ start: z.string(), netCents: z.number() })),
+  userGrowth: z.array(
+    z.object({
+      start: z.string(),
+      newCustomers: z.number(),
+      activeCustomers: z.number(),
+    }),
+  ),
+  subscriptionDistribution: z.array(
+    z.object({
+      plan: z.enum(["STARTER", "GROWTH", "SCALE"]),
+      subscriptions: z.number(),
+    }),
+  ),
+  acquisition: z.array(z.object({ start: z.string(), customers: z.number() })),
+  cohorts: z.array(z.object({ month: z.string(), retention: z.array(z.number()) })),
+  mrrMovement: z.object({
+    newCents: z.number(),
+    expansionCents: z.number(),
+    reactivationCents: z.number(),
+    contractionCents: z.number(),
+    churnedCents: z.number(),
+  }),
+  revenueByPlan: z.array(
+    z.object({
+      plan: z.enum(["STARTER", "GROWTH", "SCALE"]),
+      netCents: z.number(),
+    }),
+  ),
+  funnel: z.object({
+    signedUp: z.number(),
+    trial: z.number(),
+    activated: z.number(),
+    paying: z.number(),
+    retained: z.number(),
+  }),
+})
+
 export async function getOverview(scope: ScopeParams): Promise<OverviewMetrics> {
   return parseBody(await getJson(`/api/metrics/overview?${scopeQuery(scope)}`), overviewSchema, "overview")
+}
+
+export async function getCharts(scope: ScopeParams): Promise<ChartsResponse> {
+  return parseBody(await getJson(`/api/metrics/charts?${scopeQuery(scope)}`), chartsSchema, "charts")
 }
 
 export async function getOperations(scope: ScopeParams): Promise<OperationalMetrics> {

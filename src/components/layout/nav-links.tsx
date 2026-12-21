@@ -2,7 +2,7 @@
 
 import { Link, Stack } from "@chakra-ui/react"
 import NextLink from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { Suspense } from "react"
 import { isNavItemActive, navItems } from "@/components/layout/nav-items"
 
@@ -16,15 +16,18 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
 function ActiveNavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
 
-  return <NavLinkList pathname={pathname} onNavigate={onNavigate} />
+  return <NavLinkList pathname={pathname} search={searchParams.toString()} onNavigate={onNavigate} />
 }
 
 function NavLinkList({
   pathname,
+  search = "",
   onNavigate,
 }: {
   pathname: string
+  search?: string
   onNavigate?: () => void
 }) {
   return (
@@ -46,7 +49,7 @@ function NavLinkList({
               _hover={{ bg: "bg.muted", textDecoration: "none" }}
             >
               <NextLink
-                href={item.href}
+                href={hrefWithScope(item.href, search)}
                 aria-current={isActive ? "page" : undefined}
                 onClick={onNavigate}
               >
@@ -58,4 +61,17 @@ function NavLinkList({
       </nav>
     </Stack>
   )
+}
+
+function hrefWithScope(href: string, search: string) {
+  const params = new URLSearchParams(search)
+  const kept = new URLSearchParams()
+  for (const key of ["from", "to", "period", "plan"]) {
+    const value = params.get(key)
+    if (value) {
+      kept.set(key, value)
+    }
+  }
+  const query = kept.toString()
+  return query ? `${href}?${query}` : href
 }
