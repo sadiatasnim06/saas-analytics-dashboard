@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatBucketLabel, planLabel, seriesIsEmpty } from "./chart-format"
+import { cohortColumnCount, cohortMonthLabel, formatBucketLabel, planLabel, seriesIsEmpty } from "./chart-format"
 
 describe("chart labels", () => {
   it("names a monthly bucket by month and year", () => {
@@ -19,5 +19,11 @@ describe("chart labels", () => {
     expect(seriesIsEmpty([])).toBe(true)
     expect(seriesIsEmpty([0, 0])).toBe(true)
     expect(seriesIsEmpty([0, 2900])).toBe(false)
+  })
+
+  it("sizes the cohort grid from the longest row", () => {
+    expect(cohortColumnCount([])).toBe(0)
+    expect(cohortColumnCount([{ retention: [1, 0.5] }, { retention: [1] }])).toBe(2)
+    expect(cohortMonthLabel(0)).toBe("Month 0")
   })
 })

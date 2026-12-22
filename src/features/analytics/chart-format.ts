@@ -30,3 +30,11 @@ export function planLabel(plan: Plan) {
 export function seriesIsEmpty(values: number[]) {
   return values.length === 0 || values.every((value) => value === 0)
 }
+
+export function cohortColumnCount(rows: Array<{ retention: number[] }>) {
+  return rows.reduce((longest, row) => Math.max(longest, row.retention.length), 0)
+}
+
+export function cohortMonthLabel(index: number) {
+  return `Month ${index}`
+}
