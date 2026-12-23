@@ -1,7 +1,9 @@
 import { z } from "zod"
+import type { CustomerTableQuery } from "@/features/customers/query"
+import { customerListQuery } from "@/features/customers/query"
 import type { ScopeParams } from "@/features/filters/scope"
 import { scopeQuery } from "@/features/filters/scope"
-import type { ChartsResponse } from "@/server/api/types"
+import type { ChartsResponse, CustomerList } from "@/server/api/types"
 import type { OperationalMetrics, OverviewMetrics } from "@/server/metrics/types"
 
 const ratioSchema = z.number().nullable()
@@ -73,6 +75,36 @@ export async function getOverview(scope: ScopeParams): Promise<OverviewMetrics> 
 
 export async function getCharts(scope: ScopeParams): Promise<ChartsResponse> {
   return parseBody(await getJson(`/api/metrics/charts?${scopeQuery(scope)}`), chartsSchema, "charts")
+}
+
+const customerListSchema = z.object({
+  customers: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      email: z.string(),
+      company: z.string(),
+      country: z.string(),
+      status: z.enum(["SIGNED_UP", "TRIALING", "ACTIVATED", "ACTIVE", "PAST_DUE", "CANCELED"]),
+      plan: z.enum(["STARTER", "GROWTH", "SCALE"]).nullable(),
+      signedUpAt: z.string(),
+      atRisk: z.boolean(),
+    }),
+  ),
+  page: z.number(),
+  pageSize: z.number(),
+  total: z.number(),
+})
+
+export async function getCustomers(
+  scope: ScopeParams,
+  table: CustomerTableQuery,
+): Promise<CustomerList> {
+  return parseBody(
+    await getJson(`/api/customers?${customerListQuery(scope, table)}`),
+    customerListSchema,
+    "customers",
+  )
 }
 
 export async function getOperations(scope: ScopeParams): Promise<OperationalMetrics> {

@@ -1,4 +1,6 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page"
+import { Text } from "@chakra-ui/react"
+import { Suspense } from "react"
+import { CustomersScreen } from "@/features/customers/customers-screen"
 
 export const metadata = {
   title: "Customers",
@@ -6,9 +8,8 @@ export const metadata = {
 
 export default function CustomersPage() {
   return (
-    <PlaceholderPage
-      title="Customers"
-      description="The customer list will appear here."
-    />
+    <Suspense fallback={<Text color="fg.muted">Loading customers</Text>}>
+      <CustomersScreen />
+    </Suspense>
   )
 }
