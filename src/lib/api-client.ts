@@ -3,7 +3,7 @@ import type { CustomerTableQuery } from "@/features/customers/query"
 import { customerListQuery } from "@/features/customers/query"
 import type { ScopeParams } from "@/features/filters/scope"
 import { scopeQuery } from "@/features/filters/scope"
-import type { ChartsResponse, CustomerList } from "@/server/api/types"
+import type { ChartsResponse, CustomerList, CustomerProfile } from "@/server/api/types"
 import type { OperationalMetrics, OverviewMetrics } from "@/server/metrics/types"
 
 const ratioSchema = z.number().nullable()
@@ -104,6 +104,46 @@ export async function getCustomers(
     await getJson(`/api/customers?${customerListQuery(scope, table)}`),
     customerListSchema,
     "customers",
+  )
+}
+
+const subscriptionSchema = z.object({
+  id: z.string(),
+  customerId: z.string(),
+  customerName: z.string(),
+  plan: z.enum(["STARTER", "GROWTH", "SCALE"]),
+  status: z.enum(["ACTIVE", "PAST_DUE", "CANCELED"]),
+  interval: z.enum(["MONTH", "YEAR"]),
+  mrrCents: z.number(),
+  startedAt: z.string(),
+  canceledAt: z.string().nullable(),
+  currentPeriodEnd: z.string(),
+  cancelAtPeriodEnd: z.boolean(),
+})
+
+const transactionSchema = z.object({
+  id: z.string(),
+  customerId: z.string(),
+  customerName: z.string(),
+  subscriptionId: z.string(),
+  plan: z.enum(["STARTER", "GROWTH", "SCALE"]).nullable(),
+  amountCents: z.number(),
+  status: z.enum(["SUCCEEDED", "FAILED", "REFUNDED"]),
+  occurredAt: z.string(),
+})
+
+const customerProfileSchema = customerListSchema.shape.customers.element.extend({
+  trialStartedAt: z.string().nullable(),
+  activatedAt: z.string().nullable(),
+  subscriptions: z.array(subscriptionSchema),
+  transactions: z.array(transactionSchema),
+})
+
+export async function getCustomerProfile(id: string, scope: ScopeParams): Promise<CustomerProfile> {
+  return parseBody(
+    await getJson(`/api/customers/${encodeURIComponent(id)}?${scopeQuery(scope)}`),
+    customerProfileSchema,
+    "customer",
   )
 }
 
