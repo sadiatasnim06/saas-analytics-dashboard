@@ -1,9 +1,17 @@
 import { z } from "zod"
+import type { SubscriptionTableQuery, TransactionTableQuery } from "@/features/billing/query"
+import { subscriptionListQuery, transactionListQuery } from "@/features/billing/query"
 import type { CustomerTableQuery } from "@/features/customers/query"
 import { customerListQuery } from "@/features/customers/query"
 import type { ScopeParams } from "@/features/filters/scope"
 import { scopeQuery } from "@/features/filters/scope"
-import type { ChartsResponse, CustomerList, CustomerProfile } from "@/server/api/types"
+import type {
+  ChartsResponse,
+  CustomerList,
+  CustomerProfile,
+  SubscriptionList,
+  TransactionList,
+} from "@/server/api/types"
 import type { OperationalMetrics, OverviewMetrics } from "@/server/metrics/types"
 
 const ratioSchema = z.number().nullable()
@@ -144,6 +152,42 @@ export async function getCustomerProfile(id: string, scope: ScopeParams): Promis
     await getJson(`/api/customers/${encodeURIComponent(id)}?${scopeQuery(scope)}`),
     customerProfileSchema,
     "customer",
+  )
+}
+
+const subscriptionListSchema = z.object({
+  subscriptions: z.array(subscriptionSchema),
+  page: z.number(),
+  pageSize: z.number(),
+  total: z.number(),
+})
+
+const transactionListSchema = z.object({
+  transactions: z.array(transactionSchema),
+  page: z.number(),
+  pageSize: z.number(),
+  total: z.number(),
+})
+
+export async function getSubscriptions(
+  scope: ScopeParams,
+  table: SubscriptionTableQuery,
+): Promise<SubscriptionList> {
+  return parseBody(
+    await getJson(`/api/subscriptions?${subscriptionListQuery(scope, table)}`),
+    subscriptionListSchema,
+    "subscriptions",
+  )
+}
+
+export async function getTransactions(
+  scope: ScopeParams,
+  table: TransactionTableQuery,
+): Promise<TransactionList> {
+  return parseBody(
+    await getJson(`/api/transactions?${transactionListQuery(scope, table)}`),
+    transactionListSchema,
+    "transactions",
   )
 }
 

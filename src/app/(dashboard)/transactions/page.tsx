@@ -1,4 +1,6 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page"
+import { Text } from "@chakra-ui/react"
+import { Suspense } from "react"
+import { TransactionsScreen } from "@/features/billing/transactions-screen"
 
 export const metadata = {
   title: "Transactions",
@@ -6,9 +8,8 @@ export const metadata = {
 
 export default function TransactionsPage() {
   return (
-    <PlaceholderPage
-      title="Transactions"
-      description="Charges, failures, and refunds will appear here."
-    />
+    <Suspense fallback={<Text color="fg.muted">Loading transactions</Text>}>
+      <TransactionsScreen />
+    </Suspense>
   )
 }

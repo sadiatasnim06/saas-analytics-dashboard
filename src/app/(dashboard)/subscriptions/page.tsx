@@ -1,4 +1,6 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page"
+import { Text } from "@chakra-ui/react"
+import { Suspense } from "react"
+import { SubscriptionsScreen } from "@/features/billing/subscriptions-screen"
 
 export const metadata = {
   title: "Subscriptions",
@@ -6,9 +8,8 @@ export const metadata = {
 
 export default function SubscriptionsPage() {
   return (
-    <PlaceholderPage
-      title="Subscriptions"
-      description="Active and canceled subscriptions will appear here."
-    />
+    <Suspense fallback={<Text color="fg.muted">Loading subscriptions</Text>}>
+      <SubscriptionsScreen />
+    </Suspense>
   )
 }
