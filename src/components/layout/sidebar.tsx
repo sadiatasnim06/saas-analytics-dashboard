@@ -4,8 +4,9 @@ import { Box, Link, Stack } from "@chakra-ui/react"
 import NextLink from "next/link"
 import { NavLinks } from "@/components/layout/nav-links"
 import { sidebarWidth } from "@/components/layout/nav-items"
+import type { Role } from "@/features/auth/types"
 
-export function Sidebar() {
+export function Sidebar({ role }: { role: Role }) {
   return (
     <Box
       asChild
@@ -26,7 +27,7 @@ export function Sidebar() {
           >
             <NextLink href="/">Wealthflow</NextLink>
           </Link>
-          <NavLinks />
+          <NavLinks role={role} />
         </Stack>
       </aside>
     </Box>

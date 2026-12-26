@@ -40,7 +40,7 @@ export function TopBar({ user }: { user: CurrentUser }) {
                 <Drawer.Title>Wealthflow</Drawer.Title>
               </Drawer.Header>
               <Drawer.Body>
-                <NavLinks onNavigate={() => setIsMenuOpen(false)} />
+                <NavLinks role={user.role} onNavigate={() => setIsMenuOpen(false)} />
               </Drawer.Body>
               <Drawer.Footer>
                 <Drawer.ActionTrigger asChild>

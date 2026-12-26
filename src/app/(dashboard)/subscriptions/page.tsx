@@ -1,5 +1,6 @@
 import { Text } from "@chakra-ui/react"
 import { Suspense } from "react"
+import { AdminGate } from "@/components/layout/admin-gate"
 import { SubscriptionsScreen } from "@/features/billing/subscriptions-screen"
 
 export const metadata = {
@@ -9,7 +10,9 @@ export const metadata = {
 export default function SubscriptionsPage() {
   return (
     <Suspense fallback={<Text color="fg.muted">Loading subscriptions</Text>}>
-      <SubscriptionsScreen />
+      <AdminGate>
+        <SubscriptionsScreen />
+      </AdminGate>
     </Suspense>
   )
 }

@@ -4,28 +4,38 @@ import { Link, Stack } from "@chakra-ui/react"
 import NextLink from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { Suspense } from "react"
-import { isNavItemActive, navItems } from "@/components/layout/nav-items"
+import { isNavItemActive, visibleNavItems } from "@/components/layout/nav-items"
+import type { Role } from "@/features/auth/types"
 
-export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+export function NavLinks({ role, onNavigate }: { role: Role; onNavigate?: () => void }) {
   return (
-    <Suspense fallback={<NavLinkList pathname="" onNavigate={onNavigate} />}>
-      <ActiveNavLinks onNavigate={onNavigate} />
+    <Suspense fallback={<NavLinkList role={role} pathname="" onNavigate={onNavigate} />}>
+      <ActiveNavLinks role={role} onNavigate={onNavigate} />
     </Suspense>
   )
 }
 
-function ActiveNavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function ActiveNavLinks({ role, onNavigate }: { role: Role; onNavigate?: () => void }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  return <NavLinkList pathname={pathname} search={searchParams.toString()} onNavigate={onNavigate} />
+  return (
+    <NavLinkList
+      role={role}
+      pathname={pathname}
+      search={searchParams.toString()}
+      onNavigate={onNavigate}
+    />
+  )
 }
 
 function NavLinkList({
+  role,
   pathname,
   search = "",
   onNavigate,
 }: {
+  role: Role
   pathname: string
   search?: string
   onNavigate?: () => void
@@ -33,7 +43,7 @@ function NavLinkList({
   return (
     <Stack asChild gap="1">
       <nav aria-label="Main">
-        {navItems.map((item) => {
+        {visibleNavItems(role).map((item) => {
           const isActive = isNavItemActive(pathname, item.href)
 
           return (

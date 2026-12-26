@@ -25,7 +25,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
       >
         Skip to content
       </Link>
-      <Sidebar />
+      <Sidebar role={user.role} />
       <Flex direction="column" flex="1" minW="0">
         <TopBar user={user} />
         <Box asChild flex="1" px={{ base: "4", md: "6" }} py="6">

@@ -1,5 +1,7 @@
+import { Text } from "@chakra-ui/react"
 import { Suspense } from "react"
-import { PlaceholderPage } from "@/components/layout/placeholder-page"
+import { AdminGate } from "@/components/layout/admin-gate"
+import { CustomerProfileScreen } from "@/features/customers/customer-profile-screen"
 
 export const metadata = {
   title: "Customer",
@@ -9,30 +11,19 @@ export default function CustomerPage({
   params,
 }: PageProps<"/customers/[id]">) {
   return (
-    <Suspense
-      fallback={
-        <PlaceholderPage
-          title="Customer"
-          description="Profile, subscription, and payments will appear here."
-        />
-      }
-    >
-      <CustomerPlaceholder params={params} />
+    <Suspense fallback={<Text color="fg.muted">Loading customer</Text>}>
+      <AdminGate>
+        <CustomerProfileLoader params={params} />
+      </AdminGate>
     </Suspense>
   )
 }
 
-async function CustomerPlaceholder({
+async function CustomerProfileLoader({
   params,
 }: {
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-
-  return (
-    <PlaceholderPage
-      title="Customer"
-      description={`Profile, subscription, and payments for ${id} will appear here.`}
-    />
-  )
+  return <CustomerProfileScreen id={id} />
 }
